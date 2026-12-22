@@ -1,0 +1,4 @@
+node_modules/
+# Planilhas pessoais nunca vão para o repositório público.
+*.xlsx
+!testes/planilha-ficticia.xlsx
