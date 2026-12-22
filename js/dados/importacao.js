@@ -3,7 +3,7 @@
 // altera os que já existem.
 import { simplificar } from './importador.js';
 import { gravarJunto, listar } from './banco.js';
-import { faseDeReadaptacao, semanaDoPrograma } from '../regras/programa.js';
+import { criarSessao } from '../regras/sessao.js';
 
 // Para a prévia: exercícios já conhecidos mantêm os ajustes feitos no app.
 export function aplicarCatalogo(leitura, catalogo) {
@@ -76,20 +76,15 @@ function acrescentarHistorico(leitura, gravar, programa, atual, novoId) {
   const dias = [...doPrograma.map((s) => s.dia), ...novas.map((n) => n.dia)].sort();
   for (const { dia, lido, treino } of novas) {
     const numero = dias.indexOf(dia) + 1;
-    const semana = semanaDoPrograma(numero - 1);
-    const readaptacao = faseDeReadaptacao(semana, programa.config) !== null;
-    const sessao = {
-      id: novoId(), programaId: programa.id, treinoId: treino.id, treinoNome: treino.nome, letra: treino.letra,
-      dia, inicio: null, fim: null, estado: 'concluida', numero, semana, readaptacao,
-      exercicios: structuredClone(treino.exercicios), origem: 'planilha',
-    };
+    const sessao = criarSessao({ id: novoId(), treino, programa, numero, dia, estado: 'concluida', origem: 'planilha' });
     gravar.sessoes.push(sessao);
     for (const r of lido.registros.filter((x) => x.dia === dia)) {
-      const exercicio = treino.exercicios[r.exercicio];
-      const { chave, tipo, repsMin, repsMax, pesoCorporal } = exercicio.series[r.serie];
+      const exercicio = sessao.exercicios[r.exercicio];
+      const { id: serieId, chave, tipo, repsMin, repsMax, pesoCorporal } = exercicio.series[r.serie];
       gravar.registros.push({
-        id: novoId(), sessaoId: sessao.id, exercicioId: exercicio.exercicioId, dia, readaptacao,
-        chave, tipo, repsMin, repsMax, pesoCorporal, carga: r.carga, reps: r.reps, repsDrop: r.repsDrop,
+        id: novoId(), sessaoId: sessao.id, serieId, exercicioId: exercicio.exercicioId, readaptacao: sessao.readaptacao,
+        chave, tipo, repsMin, repsMax, pesoCorporal, carga: r.carga, reps: r.reps,
+        drop: r.repsDrop ? { carga: null, reps: r.repsDrop } : null, quando: null,
       });
     }
   }

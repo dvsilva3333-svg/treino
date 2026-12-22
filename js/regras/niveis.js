@@ -1,4 +1,4 @@
-// Curva de níveis. PROPOSTA: ainda precisa da aprovação da simulação.
+// Curva de níveis, aprovada na simulação.
 export const XP = { treino: 100, metaDaSemana: 150, recorde: 40, maxRecordesPorTreino: 3 };
 
 // XP total para chegar a um nível. Cresce mais devagar que o quadrado: sobe
