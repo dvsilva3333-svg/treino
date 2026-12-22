@@ -107,6 +107,21 @@ export const desfazerSerie = (banco, sessao, registroId) =>
     sessoes.put(sessao);
   });
 
+export const excluirSessao = (banco, id, registros) =>
+  gravar(banco, ['sessoes', 'registros'], (s, r) => {
+    s.delete(id);
+    registros.forEach((x) => r.delete(x));
+  });
+
+// Restaurar backup: apaga e regrava em uma operação só. Se falhar, nada muda.
+export const substituirTudo = (banco, porTabela) => {
+  const nomes = Object.keys(porTabela);
+  return gravar(banco, nomes, (...tabelas) => tabelas.forEach((t, i) => {
+    t.clear();
+    porTabela[nomes[i]].forEach((item) => t.put(item));
+  }));
+};
+
 export async function sessaoEmAndamento(banco) {
   return (await listarPor(banco, 'sessoes', 'estado', 'andamento'))[0] ?? null;
 }
