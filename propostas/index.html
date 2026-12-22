@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Visual do app Treino</title>
+<meta name="claude:search" content="Duas propostas visuais clicáveis para um app de musculação no iPhone, Anilha e Maré, cada uma com tela inicial, tela do treino e descanso, em modo claro e escuro. Traz também a simulação da curva de níveis. Protótipo, mockup, comparação de design.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-modo=claro]{color-scheme:light}body[data-modo=escuro]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:light-dark(#fff,#0b0b0c);color:light-dark(#141414,#f2f2f0);font:16px/1.5 -apple-system,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid light-dark(#141414,#fff);outline-offset:3px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.pg{max-width:1242px;margin:auto;padding:0 16px}
+.topo{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;padding-block:32px 8px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:28px;line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0;max-width:66ch}
+.modo{display:flex;border:2px solid;border-radius:14px;overflow:hidden}
+.modo button{min-height:44px;padding:0 20px;font-weight:600}
+.modo [aria-pressed=true]{background:light-dark(#141414,#f2f2f0);color:light-dark(#fff,#0b0b0c)}
+.prop{padding-block:36px 8px}
+.telas{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:18px 16px 12px;margin-inline:-16px;scroll-padding-inline:16px}
+.telas::-webkit-scrollbar{display:none}
+.cel{flex:0 0 min(390px,calc(100vw - 40px));scroll-snap-align:center;margin:0}
+.cel figcaption{font-weight:600;margin-bottom:8px}
+.tela{position:relative;height:740px;border-radius:38px;overflow:hidden;border:1px solid light-dark(#cfcfca,#3a3a3a);display:flex;flex-direction:column}
+.nota{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.sp{flex:1}
+.lin{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ic{width:44px;height:44px;display:grid;place-items:center}
+.abas{display:grid;grid-template-columns:repeat(3,1fr);padding:6px 12px 18px}
+.abas span{display:grid;justify-items:center;gap:2px;font-size:13px;padding:6px;opacity:.62}.abas .on{opacity:1;font-weight:700}
+.exp{position:absolute;inset:auto 12px 12px;padding:20px;border-radius:24px;transform:translateY(120%);visibility:hidden;transition:.25s;z-index:5}
+.exp.ab{transform:none;visibility:visible}
+.exp b{display:block;font-size:20px;margin-bottom:4px}
+.exp button{margin-top:12px;min-height:48px;width:100%;font-weight:700}
+
+/* 1 · Anilha */
+.an{--bg:light-dark(#f2f2ee,#131313);--ink:light-dark(#131313,#f5f5f1);--mut:light-dark(#5c5c56,#a9a9a2);--sup:light-dark(#fff,#212121);--lin:light-dark(#d6d6cf,#3a3a38);--ac:#d42a1c;--a:light-dark(#1b57c9,#2e6be0);--b:#f2b705;--c:light-dark(#157f45,#1f9a56);
+ background:var(--bg);color:var(--ink);font-family:"Barlow Condensed","Avenir Next Condensed",sans-serif;font-size:19px;font-weight:500;line-height:1.25}
+.an .mut{color:var(--mut)}
+.an .cta{background:var(--ac);color:#fff;font-size:27px;font-weight:700;min-height:68px;border-radius:14px;width:100%}
+.an .cta:active{transform:scale(.98)}
+.an .pad{padding:0 20px}
+.an .abas{border-top:1px solid var(--lin);font-size:15px}.an .abas span{font-size:15px}
+.an .disco{position:absolute;right:-150px;top:-130px;width:380px}
+.an .nome{font-size:86px;line-height:.86;font-weight:700;letter-spacing:-.01em}
+.an .barra{position:relative;height:76px;display:flex;align-items:center;gap:7px;padding-left:46px}
+.an .barra::before{content:"";position:absolute;left:0;right:0;height:12px;border-radius:0 6px 6px 0;background:light-dark(#a9a9a2,#6b6b66)}
+.an .barra::after{content:"";position:absolute;left:28px;width:11px;height:30px;border-radius:3px;background:light-dark(#85857e,#8b8b85)}
+.an .barra i{position:relative;width:26px;height:74px;border-radius:6px;background:var(--k)}
+.an .barra i.v{background:var(--bg);border:2px dashed light-dark(#a9a9a2,#6b6b66)}
+.an .barra b{position:relative;margin-left:auto;background:var(--bg);padding:4px 0 4px 12px;font-size:28px;font-weight:700}
+.an .xp{height:8px;border-radius:4px;background:var(--lin);overflow:hidden}.an .xp i{display:block;height:100%;width:52%;background:var(--ink)}
+.an .seg{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.an .seg i{height:6px;border-radius:2px;background:var(--lin)}.an .seg .on{background:var(--a)}
+.an h3{font-size:38px;line-height:.98;margin:0;font-weight:700}
+.an .tipo{background:var(--a);color:#fff;font-weight:700;border-radius:8px;min-height:44px;padding:0 14px;font-size:20px}
+.an .vez{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:baseline;font-size:21px}
+.an .vez b{font-weight:700}.an .alt{min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.an .num{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;border-top:1px solid var(--lin);padding:6px 0}
+.an .num button{height:76px;border-radius:14px;background:var(--sup);display:grid;place-items:center}.an .num button:active{background:var(--lin)}
+.an .num svg{width:32px;height:32px;stroke-width:2.6}
+.an .num output{font-size:116px;line-height:.8;font-weight:700;text-align:center;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.an .num small{font-size:24px;font-weight:600;letter-spacing:0;color:var(--mut);display:block;line-height:1}
+.an .sec{background:var(--sup);min-height:68px;border-radius:14px;font-size:24px;font-weight:700}
+.an .roda{position:relative;width:330px;max-width:100%;margin:0 auto}
+.an .roda time{position:absolute;inset:0;display:grid;place-items:center;font-size:92px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.an .exp{background:var(--ink);color:var(--bg)}.an .exp button{background:var(--bg);color:var(--ink);border-radius:12px}
+.an.fim{--bg:#d42a1c;--ink:#fff;--mut:#fff;--sup:#ab1c10;--lin:#ab1c10;--ac:#fff}.an.fim .cta{color:#a3170c}
+
+.an output[data-n="3"]{font-size:96px}.an output[data-n="4"]{font-size:82px}.an output[data-n="5"]{font-size:64px}
+/* 2 · Maré */
+.ma{--bg:light-dark(#fbfaff,#12121c);--ink:light-dark(#171633,#f3f2ff);--mut:light-dark(#5b5a78,#b0aecb);--sup:light-dark(#eeecfa,#22223a);--ac:light-dark(#2743ea,#4a63ff);--a:light-dark(#ff7f5f,#f0694a);--ai:light-dark(#35100a,#2b0a04);
+ background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;font-size:17px;font-weight:600;line-height:1.35}
+.ma .mut{color:var(--mut)}
+.ma .cta{background:var(--ac);color:#fff;font-size:21px;font-weight:800;min-height:66px;border-radius:33px;width:100%}.ma .cta:active{transform:scale(.98)}
+.ma .pad{padding:0 22px}
+.ma .campo{background:var(--a);color:var(--ai);padding:18px 24px 6px;position:relative}
+.ma .onda{display:block;width:100%;height:46px;color:var(--a);margin-top:-1px}
+.ma .nome{font-size:74px;line-height:.95;font-weight:900;letter-spacing:-.04em}
+.ma .gotas{display:flex;gap:8px;align-items:center}
+.gotas b,.barra b{white-space:nowrap;flex:none}.ma .gotas i{width:auto;flex:0 1 40px;aspect-ratio:1;border-radius:50%;border:3px solid var(--ai);display:grid;place-items:center;font-size:18px;font-weight:900;font-style:normal;opacity:.5}
+.ma .gotas .on{background:var(--ai);color:var(--a);opacity:1}
+.ma .xp{height:14px;border-radius:7px;background:var(--sup);overflow:hidden}.ma .xp i{display:block;height:100%;width:52%;border-radius:7px;background:var(--ac)}
+.ma h3{font-size:30px;line-height:1.08;margin:0;font-weight:900;letter-spacing:-.02em}
+.ma .tipo{background:var(--a);color:var(--ai);font-weight:800;border-radius:22px;min-height:44px;padding:0 18px}
+.ma .prog{height:8px;flex:1;border-radius:4px;background:var(--sup);overflow:hidden}.ma .prog i{display:block;width:10%;height:100%;background:var(--a);border-radius:4px}
+.ma .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ma .col{background:var(--sup);border-radius:32px;display:grid;justify-items:stretch;text-align:center;padding:8px}
+.ma .col button{height:68px;border-radius:26px;background:var(--bg);display:grid;place-items:center}.ma .col button:active{background:var(--a)}
+.ma .col svg{width:30px;height:30px;stroke-width:3}
+.ma .col output{font-size:92px;line-height:1;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums;padding-top:8px}
+.ma .col small{font-size:17px;color:var(--mut);padding-bottom:10px}
+.ma .alt{color:light-dark(#2743ea,#a9b5ff);min-height:44px;font-weight:800}
+.ma .camada{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 22px 22px}
+.ma .agua{background:var(--ac);color:#fff;pointer-events:none}.ma .agua .mut{color:#fff}
+.ma .camada time{font-size:116px;line-height:1;font-weight:900;letter-spacing:-.06em;font-variant-numeric:tabular-nums;text-align:center;display:block}
+.ma .par{display:grid;grid-template-columns:1fr 1.5fr;gap:12px}
+.ma .sec{min-height:66px;border-radius:33px;background:var(--sup);font-size:21px;font-weight:800}
+.ma .agua .sec{background:#fff;color:#1a2fb5}.ma .agua .cta{background:#0f1f8f}
+.ma .exp{background:var(--ink);color:var(--bg);border-radius:32px}.ma .exp button{background:var(--bg);color:var(--ink);border-radius:26px}
+.ma.fim .camada{background:#ff7f5f;color:#35100a}.ma.fim .mut{color:#35100a}.ma.fim .cta{background:#35100a}.ma.fim .sec{background:#ffb39f}
+
+.ma output[data-n="3"]{font-size:64px}.ma output[data-n="4"]{font-size:56px}.ma output[data-n="5"]{font-size:46px}
+.ma .col output{height:100px;display:grid;place-items:center}.an .num output{height:92px;display:grid;place-items:center}
+
+.feita{animation:fe .35s}@keyframes fe{40%{transform:scale(1.05)}}
+.niv{background:light-dark(#141414,#f2f2f0);color:light-dark(#fff,#141414);margin-top:44px;padding-block:44px}
+.niv .g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 56px;align-items:start}
+table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;padding:11px 8px 11px 0;border-top:1px solid light-dark(#444,#c4c4be);vertical-align:top}
+td b{font-size:26px;line-height:1.1;display:block}thead th{border:0}
+ul{margin:18px 0 0;padding:0;list-style:none}li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid light-dark(#444,#c4c4be)}
+.fimpg{padding-block:40px 56px}
+@media(max-width:380px){.an .disco{right:-180px}.an .num{grid-template-columns:64px 1fr 64px}.an output[data-n="3"]{font-size:86px}.an output[data-n="4"]{font-size:74px}.an output[data-n="5"]{font-size:57px}}
+@media(max-width:800px){.niv .g{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="pg topo"><div><h1>Escolha o visual do Treino</h1><p>Toque nos botões: eles funcionam. Deslize para o lado para ver as três telas. Os números são de exemplo.</p></div>
+<div class="modo" role="group" aria-label="Modo de cor"><button id="claro">Claro</button><button id="escuro">Escuro</button></div></header>
+<main>
+<section class="pg prop" id="anilha"><h2>Proposta 1: Anilha</h2><p>Forte e direta, com as cores das anilhas de competição. A semana é uma barra que você vai carregando.</p><div class="telas"></div></section>
+<section class="pg prop" id="mare"><h2>Proposta 2: Maré</h2><p>Arredondada e leve, com cor inundando a tela. No descanso, a água desce até a hora da próxima série.</p><div class="telas"></div></section>
+<section class="niv"><div class="pg g"><div><h2>Em que nível você estaria</h2><p>O começo sobe rápido e depois desacelera, sem nível máximo.</p>
+<table><thead><tr><th>Depois de</th><th>3 por semana</th><th>4 por semana</th><th>5 por semana</th></tr></thead><tbody id="sim"></tbody></table></div>
+<div><h2>Títulos</h2><ul id="tit"></ul></div>
+<p>Conta usada: 48 semanas de treino por ano, meta da semana batida em 85% delas e um recorde por semana no primeiro semestre, caindo para um a cada quatro semanas depois de dois anos.</p></div></section>
+<section class="pg fimpg"><h2>Para responder no chat</h2><p>Diga “1” ou “2” e se a curva de níveis está boa. Dá para misturar, por exemplo “2, com a barra da semana da 1”.</p></section>
+</main>
+<script>
+{
+const P={halter:'M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11',relogio:'M12 7v5l3.5 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18',ajuste:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M8 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',lista:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',x:'M6 6l12 12M18 6L6 18',mais:'M12 5v14M5 12h14',menos:'M5 12h14',volta:'M9 7L4.5 11.5 9 16M5 11.5h9a5 5 0 0 1 0 10h-2'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const abas=`<div class="abas"><span class="on">${ic('halter')}Treino</span><span>${ic('relogio')}Histórico</span><span>${ic('ajuste')}Ajustes</span></div>`;
+const cel=(n,c,h)=>`<figure class="cel"><figcaption>${n}</figcaption><div class="tela ${c}">${h}</div>${n=='Descanso'?'<button class="nota" data-f="fim">Ver quando o tempo acaba</button>':''}</figure>`;
+const exp=`<div class="exp" role="status"><b>Top set</b>A série mais pesada do exercício. Vá até a falha dentro da faixa de reps.<button data-f="fecha">Entendi</button></div>`;
+const topoT=`<button class="ic" aria-label="Sair do treino" data-f="inicio">${ic('x')}</button>`,listaT=`<span class="ic">${ic('lista')}</span>`;
+const bt=(c,d,r)=>`<button data-c="${c}" data-d="${d}" aria-label="${d>0?'Mais':'Menos'} ${r}">${ic(d>0?'mais':'menos')}</button>`;
+const disco=(cor,x='')=>`<svg viewBox="0 0 400 400" aria-hidden="true" ${x}><circle cx="200" cy="200" r="198" fill="${cor}"/><circle cx="200" cy="200" r="176" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="5"/><circle cx="200" cy="200" r="104" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="12"/><circle cx="200" cy="200" r="76" fill="light-dark(#d9d9d3,#8b8b85)"/><circle cx="200" cy="200" r="60" fill="light-dark(#bdbdb6,#6b6b66)"/><circle cx="200" cy="200" r="30" fill="var(--bg)"/>${[45,135,225,315].map(g=>`<rect x="188" y="46" width="24" height="42" rx="12" fill="#000" fill-opacity=".2" transform="rotate(${g} 200 200)"/>`).join('')}</svg>`;
+const R=150,C=2*Math.PI*R;
+
+document.querySelector('#anilha .telas').innerHTML=
+cel('Início','an',`<div class="disco">${disco('var(--a)')}</div>
+<div class="pad" style="padding-top:22px;position:relative">Quinta, 21 jan</div><div class="sp"></div>
+<div class="pad" style="position:relative"><div class="nome">A Push</div><p style="font-size:23px;margin:10px 0 22px">7 exercícios, 10 séries</p>
+<div class="barra">${['a','b','c'].map(k=>`<i style="--k:var(--${k})"></i>`).join('')}<i class="v"></i><i class="v"></i><b>3 de 5</b></div>
+<div class="lin" style="margin:20px 0 8px"><b>Nível 6, Ritmo</b><span class="mut">faltam 380 XP</span></div><div class="xp"><i></i></div>
+<button class="cta" style="margin-top:22px" data-f="treino">Começar treino</button><div style="text-align:center"><button class="alt" style="text-decoration:none">Escolher outro treino</button></div></div>${abas}`)+
+cel('Treino','an',`<div class="lin" style="padding:10px 8px 0">${topoT}<b>Série 1 de 10</b>${listaT}</div><div class="pad" style="padding-top:6px"><div class="seg"><i class="on"></i>${'<i></i>'.repeat(9)}</div></div>
+<div class="pad" style="padding-top:18px"><h3>Supino inclinado (halteres)</h3><div style="display:flex;gap:12px;align-items:center;margin:12px 0 8px"><button class="tipo" data-f="exp">Top set</button><b style="font-size:22px">6 a 8 reps</b></div><p class="mut">Carga limite, até a falha. Anote o peso de cada halter</p></div><div class="sp"></div>
+<div class="pad"><div class="vez"><span class="mut">Última vez</span><b>32 kg x 7</b><span class="mut">Meta de hoje</span><span><b>32 kg x 8</b>, <button class="alt" data-f="alt">ou 34 kg x 6</button></span></div>
+<div class="num">${bt('kg',-2,'carga')}<div style="text-align:center;white-space:nowrap"><output data-o="kg">32</output><small>kg</small></div>${bt('kg',2,'carga')}</div>
+<div class="num">${bt('reps',-1,'reps')}<div style="text-align:center;white-space:nowrap"><output data-o="reps">8</output><small>reps</small></div>${bt('reps',1,'reps')}</div>
+<button class="cta" style="margin:8px 0 22px" data-f="feita">Série feita</button></div>${exp}`)+
+cel('Descanso','an desc',`<div class="lin" style="padding:10px 8px 0"><button class="ic" aria-label="Desfazer a última série" data-f="treino">${ic('volta')}</button><b data-t="titulo">Descanso</b>${listaT}</div><div class="sp"></div>
+<div class="roda"><svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="${R}" fill="none" stroke="var(--lin)" stroke-width="62"/><circle class="arco" cx="200" cy="200" r="${R}" fill="none" stroke="var(--a)" stroke-width="62" stroke-dasharray="${C}" transform="rotate(-90 200 200)"/><circle cx="200" cy="200" r="174" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="4"/></svg><time></time></div><div class="sp"></div>
+<div class="pad" style="padding-bottom:22px"><p class="mut">A seguir</p><h3 style="font-size:32px">Back-off</h3><p style="font-size:25px;font-weight:600;margin:4px 0 20px" class="prox"></p>
+<div style="display:grid;grid-template-columns:1fr 1.7fr;gap:12px"><button class="sec" data-f="mais30">+30 s</button><button class="cta" data-f="treino" data-t="pular">Pular</button></div></div>`);
+
+const desc=a=>`<div class="lin"><${a?'span':'button'} class="ic" ${a?'':'aria-label="Desfazer a última série" data-f="treino"'}>${ic('volta')}</${a?'span':'button'}><b data-t="titulo">Descanso</b>${listaT}</div><div class="sp"></div><time></time><div class="sp"></div><p class="mut">A seguir</p><h3>Back-off</h3><p class="prox" style="font-size:21px;margin:4px 0 22px"></p><div class="par">${a?'<span class="sec" style="display:grid;place-items:center">+30 s</span><span class="cta" style="display:grid;place-items:center" data-t="pular">Pular</span>':'<button class="sec" data-f="mais30">+30 s</button><button class="cta" data-f="treino" data-t="pular">Pular</button>'}</div>`;
+document.querySelector('#mare .telas').innerHTML=
+cel('Início','ma',`<div class="campo"><div>Quinta, 21 de janeiro</div><div class="nome" style="margin-top:96px">A Push</div><p style="font-size:20px;margin:8px 0 34px">7 exercícios, 10 séries</p>
+<div class="gotas"><i class="on">A</i><i class="on">B</i><i class="on">C</i><i></i><i></i><b style="margin-left:auto;font-size:21px">3 de 5</b></div></div>
+<svg class="onda" viewBox="0 0 390 46" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 0h390v22c-50 26-90 26-140 8S130 0 80 20 20 42 0 34z"/></svg><div class="sp"></div>
+<div class="pad"><div class="lin" style="margin-bottom:10px"><b style="font-size:20px;font-weight:900">Nível 6, Ritmo</b><span class="mut">faltam 380 XP</span></div><div class="xp"><i></i></div>
+<button class="cta" style="margin-top:28px" data-f="treino">Começar treino</button><div style="text-align:center"><button class="alt">Escolher outro treino</button></div></div>${abas}`)+
+cel('Treino','ma',`<div class="lin" style="padding:10px 10px 0">${topoT}<div class="prog"><i></i></div><b>1 de 10</b>${listaT}</div>
+<div class="pad" style="padding-top:14px"><h3>Supino inclinado (halteres)</h3><div style="display:flex;gap:12px;align-items:center;margin:12px 0 8px"><button class="tipo" data-f="exp">Top set</button><b>6 a 8 reps</b></div><p class="mut" style="font-size:16px">Carga limite, até a falha. Anote o peso de cada halter</p></div><div class="sp"></div>
+<div class="pad"><div class="lin" style="margin-bottom:10px"><div><span class="mut" style="font-size:15px">Última vez</span><br>32 kg x 7</div><div style="text-align:right"><span class="mut" style="font-size:15px">Meta de hoje</span><br><b>32 kg x 8</b> <button class="alt" data-f="alt" style="min-height:0;padding:11px 0;margin:-11px 0">ou 34 x 6</button></div></div>
+<div class="duo"><div class="col">${bt('kg',2,'carga')}<output data-o="kg">32</output><small>kg</small>${bt('kg',-2,'carga')}</div><div class="col">${bt('reps',1,'reps')}<output data-o="reps">8</output><small>reps</small>${bt('reps',-1,'reps')}</div></div>
+<button class="cta" style="margin:16px 0 22px" data-f="feita">Série feita</button></div>${exp}`)+
+cel('Descanso','ma desc',`<div class="camada">${desc(0)}</div><div class="camada agua" aria-hidden="true">${desc(1)}</div>`);
+
+const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,TOTAL=180;
+for(const sec of document.querySelectorAll('.prop')){
+ const v={kg:32,reps:8},$=s=>sec.querySelector(s),$$=s=>sec.querySelectorAll(s),d=$('.desc');
+ let fim=0,parado=126,total=TOTAL,ultimo='';
+ const val=()=>$$('[data-o]').forEach(o=>{o.textContent=String(v[o.dataset.o]).replace('.',',');o.dataset.n=o.textContent.length});
+ const prox=()=>{const kg=Math.round(v.kg*.8/2)*2;$$('.prox').forEach(p=>p.textContent=`${kg} kg x 10`)};
+ const vai=i=>{const t=$('.telas'),c=$$('.cel')[i];t.scrollTo({left:c.offsetLeft-t.offsetLeft-(t.clientWidth-c.clientWidth)/2,behavior:calmo?'auto':'smooth'})};
+ const pinta=agora=>{
+  const r=fim?Math.max(0,(fim-Date.now())/1000):parado,s=Math.ceil(r),acabou=r<=0,f=Math.min(1,r/total);
+  const t=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  if(t+acabou!==ultimo){ultimo=t+acabou;$$('time').forEach(x=>x.textContent=t);d.classList.toggle('fim',acabou);
+   $$('[data-t=titulo]').forEach(x=>x.textContent=acabou?'Hora da série':'Descanso');$$('[data-t=pular]').forEach(x=>x.textContent=acabou?'Próxima série':'Pular')}
+  const arco=$('.arco');if(arco)arco.style.strokeDashoffset=C*(1-f);
+  const ag=$('.agua');if(ag){const y=acabou?100:4+(1-f)*92,q=calmo?0:agora/700;ag.style.clipPath=`polygon(0 100%,${Array.from({length:21},(_,i)=>`${i*5}% ${(acabou?100:y+Math.sin(i*.55+q)*1.3).toFixed(2)}%`).join(',')},100% 100%)`}
+  if(fim&&!acabou)requestAnimationFrame(pinta)};
+ const corre=()=>requestAnimationFrame(pinta);
+ const acao={inicio:()=>vai(0),treino(){fim=0;parado=126;total=TOTAL;corre();vai(1)},exp:()=>$('.exp').classList.add('ab'),fecha:()=>$('.exp').classList.remove('ab'),
+  alt(){v.kg=34;v.reps=6;val()},
+  feita(b){prox();total=TOTAL;fim=Date.now()+TOTAL*1000;b.classList.remove('feita');void b.offsetWidth;b.classList.add('feita');corre();setTimeout(()=>vai(2),calmo?0:260)},
+  mais30(){fim=Math.max(fim||Date.now()+parado*1000,Date.now())+30000;total=Math.max(total,(fim-Date.now())/1000);corre()},
+  fim(){total=TOTAL;fim=Date.now()+3000;corre()}};
+ sec.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c){const c=b.dataset.c;v[c]=Math.max(c=='kg'?2:1,v[c]+ +b.dataset.d);val()}else acao[b.dataset.f]?.(b)});
+ val();prox();corre();
+}
+
+const xpN=n=>Math.round(100*(n-1)**1.85/10)*10,niv=x=>{let n=1;while(xpN(n+1)<=x)n++;return n};
+const T=[[1,'Primeiros passos'],[5,'Ritmo'],[10,'Constância'],[15,'Disciplina'],[20,'Força'],[30,'Ferro'],[40,'Aço'],[50,'Titânio'],[65,'Lenda']],tit=n=>T.findLast(t=>n>=t[0])[1];
+const sim=(dias,sem)=>{let x=0;for(let s=1;s<=sem;s++)if(s%13)x+=dias*100+127.5+(s<3?0:s<27?40:s<105?20:10);return niv(x)};
+document.getElementById('sim').innerHTML=[[4,'1 mês'],[13,'3 meses'],[26,'6 meses'],[52,'1 ano'],[104,'2 anos'],[260,'5 anos']].map(([s,r])=>`<tr><th>${r}</th>${[3,4,5].map(d=>{const n=sim(d,s);return`<td><b>${n}</b>${tit(n)}</td>`}).join('')}</tr>`).join('');
+document.getElementById('tit').innerHTML=T.map(([n,t])=>`<li><b>${t}</b><span>nível ${n}</span></li>`).join('');
+
+const raiz=document.documentElement,modo=m=>{document.body.dataset.modo=m;for(const id of['claro','escuro'])document.getElementById(id).setAttribute('aria-pressed',id===m)};
+const inicial=raiz.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+modo(inicial==='dark'?'escuro':'claro');
+for(const id of['claro','escuro'])document.getElementById(id).onclick=()=>modo(id);
+}
+</script></body></html>
