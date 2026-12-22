@@ -1,5 +1,5 @@
 // Parte gerada por ferramentas/preparar.mjs. Não edite à mão.
-const VERSAO = 'a92b95870aaa';
+const VERSAO = '2d864b30a20f';
 const ARQUIVOS = [
   "config.js",
   "css/app.css",
@@ -38,7 +38,8 @@ const ARQUIVOS = [
   "js/telas/registro.js",
   "js/telas/treino.js",
   "js/telas/ui.js",
-  "manifest.webmanifest"
+  "manifest.webmanifest",
+  "modelo/modelo-treino.xlsx"
 ];
 // ---- fim da parte gerada
 
@@ -63,7 +64,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const pedido = e.request.mode === 'navigate' ? 'index.html' : e.request;
+    const pedido = e.request.mode === 'navigate' && !/\.xlsx$/.test(new URL(e.request.url).pathname) ? 'index.html' : e.request;
     return (await cache.match(pedido, { ignoreSearch: true })) ?? fetch(e.request);
   })());
 });

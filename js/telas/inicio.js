@@ -5,7 +5,7 @@ import { faseDeReadaptacao, semanaDoPrograma } from '../regras/programa.js';
 import { criarSessao, listarSeries } from '../regras/sessao.js';
 import { liberarSom } from '../som.js';
 import { ir } from './navegacao.js';
-import { escolherPlanilha } from './importar.js';
+import { baixarModelo, escolherPlanilha } from './importar.js';
 import { abrirFolha, cor, html, icone, perguntar, plural } from './ui.js';
 
 const DISCO = html`<svg class="disco" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="198" fill="currentColor"/><circle cx="200" cy="200" r="176" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="5"/><circle cx="200" cy="200" r="104" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="12"/><circle cx="200" cy="200" r="76" fill="var(--linha)"/><circle cx="200" cy="200" r="60" fill="var(--metal)"/><circle cx="200" cy="200" r="30" fill="var(--fundo)"/>${[45, 135, 225, 315].map((g) => html`<rect x="188" y="46" width="24" height="42" rx="12" fill="#000" fill-opacity=".2" transform="rotate(${g} 200 200)"/>`)}</svg>`;
@@ -59,6 +59,7 @@ export const inicio = {
       { escolher: ({ id }) => { comecar(L.treino(id)); } });
     },
     importar: () => escolherPlanilha(),
+    modelo: () => baixarModelo(),
     montar: () => ir('treinos'),
     navegador() { seguirNoNavegador = true; ir('inicio'); },
   },
@@ -85,6 +86,7 @@ function primeiraVez() {
       <button class="txt sub" data-acao="navegador">Usar no Safari mesmo assim</button></div>`;
   }
   return html`<div class="cor-A" style="display:contents">${DISCO}</div><div class="vazio"><h1>Vamos montar seu treino</h1>
-    <p style="font-size:21px" class="suave">Traga sua planilha ou crie os treinos aqui.</p></div>
+    <p style="font-size:21px" class="suave">Traga sua planilha ou crie os treinos aqui.</p>
+    <button class="txt sub" style="align-self:flex-start;width:auto;padding-inline:0" data-acao="modelo">Baixar modelo de planilha</button></div>
     <div class="pe com-abas"><button class="cta" data-acao="importar">Importar planilha</button><button class="txt" data-acao="montar">Montar à mão</button></div>`;
 }

@@ -10,7 +10,7 @@ const pasta = (p) => readdirSync(raiz + p, { recursive: true, withFileTypes: tru
   .filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.replace(raiz, '').replace(/\/+/g, '/'));
 
 export function gerar() {
-  const arquivos = ['index.html', 'config.js', 'manifest.webmanifest', ...['css', 'js', 'fontes', 'icones'].flatMap(pasta).filter((f) => !f.endsWith('.txt'))].sort();
+  const arquivos = ['index.html', 'config.js', 'manifest.webmanifest', ...['css', 'js', 'fontes', 'icones', 'modelo'].flatMap(pasta).filter((f) => !f.endsWith('.txt'))].sort();
   const atual = readFileSync(`${raiz}sw.js`, 'utf8');
   const corpo = atual.slice(atual.indexOf('// ---- fim da parte gerada'));
   const soma = createHash('sha256').update(corpo);

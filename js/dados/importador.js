@@ -7,6 +7,12 @@ import { CONFIG_PADRAO } from '../regras/programa.js';
 export const simplificar = (texto) => String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/\s+/g, ' ').trim();
 
+// "A Push" e "Treino A" dão a letra A, que define a cor.
+export const letraDoNome = (nome) => nome.match(/^(?:Treino )?([A-Z])(?:\s|$)/)?.[1] ?? null;
+
+// Abas de ajuda do modelo, que não são treinos.
+const AJUDA = /^(como preencher|exemplo)/;
+
 export function interpretarPlanilha(abas) {
   const avisos = [];
   const avisar = (onde, texto) => avisos.push({ onde, texto });
@@ -14,14 +20,18 @@ export function interpretarPlanilha(abas) {
 
   const folhaPlano = folhas.find((f) => simplificar(f.nome) === 'plano');
   const plano = folhaPlano ? lerPlano(folhaPlano, avisar) : { config: structuredClone(CONFIG_PADRAO), datas: [] };
-  if (!folhaPlano) avisar('Plano', 'Aba não encontrada. Usei os percentuais padrão.');
+  if (!folhaPlano) avisar('Plano', 'Aba não encontrada. O programa vai começar com duas semanas leves.');
 
   const treinos = [];
   let regras = [];
   for (const folha of folhas) {
-    if (folha === folhaPlano) continue;
+    if (folha === folhaPlano || AJUDA.test(simplificar(folha.nome))) continue;
     const cabecalho = folha.acharLinha(['exercicio', 'serie', 'reps']);
-    if (cabecalho) treinos.push(lerTreino(folha, cabecalho, treinos.length, plano, avisar));
+    if (cabecalho) {
+      // O modelo traz abas a mais: as que ficaram em branco não viram treino.
+      const treino = lerTreino(folha, cabecalho, treinos.length, plano, avisar);
+      if (treino.exercicios.length) treinos.push(treino);
+    }
     else if (folha.acharLinha(['tema', 'regra'])) regras = lerRegras(folha);
     else avisar(folha.nome, 'Aba ignorada: não parece um treino.');
   }
@@ -71,16 +81,17 @@ function lerPlano(folha, avisar) {
     avisar('Plano', `Não entendi o percentual de "${rotulo}". Usei ${Math.round(padrao * 100)}%.`);
     return padrao;
   };
-  config.readaptacao[0].percentual = percentual('carga na semana 1', 4, config.readaptacao[0].percentual);
-  config.readaptacao[1].percentual = percentual('carga na semana 2', 5, config.readaptacao[1].percentual);
+  const pergunta = folha.numeros.find((n) => simplificar(folha.celula('A', n).valor).startsWith('semanas leves'));
+  if (pergunta && !/^(sim|s)$/.test(simplificar(folha.celula('B', pergunta).valor))) config.readaptacao = [];
+  else {
+    config.readaptacao[0].percentual = percentual('carga na semana 1', 4, config.readaptacao[0].percentual);
+    config.readaptacao[1].percentual = percentual('carga na semana 2', 5, config.readaptacao[1].percentual);
+  }
   config.percentualBackoff = percentual('back-off', 6, config.percentualBackoff);
 
   const datas = [];
   const cabecalho = folha.acharLinha(['data', 'treino']);
-  if (!cabecalho) {
-    avisar('Plano', 'Não encontrei a tabela de datas.');
-    return { config, datas };
-  }
+  if (!cabecalho) return { config, datas }; // as datas são opcionais
   const primeira = valorAoLado('primeiro treino', 3);
   const c = (nome) => cabecalho.coluna(nome);
   const ler = (nome, linha) => (c(nome) ? folha.celula(c(nome), linha).valor : null);
@@ -115,9 +126,10 @@ function lerDia(valor, desvio) {
 function lerTreino(folha, cabecalho, ordem, plano, avisar) {
   const col = Object.fromEntries(['exercicio', 'serie', 'reps', 'carga antiga', 'semana 1', 'semana 2', 'como fazer']
     .map((n) => [n, cabecalho.coluna(n)]));
+  col['carga antiga'] ??= cabecalho.coluna('carga');
   const ler = (nome, linha) => (col[nome] ? folha.celula(col[nome], linha) : { valor: null, formula: null });
   const treino = {
-    nome: folha.nome, letra: folha.nome.match(/^([A-Z])(?:\s|$)/)?.[1] ?? String.fromCharCode(65 + ordem),
+    nome: folha.nome, letra: letraDoNome(folha.nome) ?? String.fromCharCode(65 + ordem),
     ordem, exercicios: [], registros: [],
   };
   const colunasDeData = acharDatas(folha, cabecalho.linha, plano.datas, avisar);
@@ -125,9 +137,10 @@ function lerTreino(folha, cabecalho, ordem, plano, avisar) {
   let nomeAnterior = null;
   for (const linha of folha.numeros.filter((n) => n > cabecalho.linha)) {
     const onde = `${folha.nome}, linha ${linha}`;
-    const nome = ler('exercicio', linha).valor;
+    // Nome só na primeira linha: as de baixo continuam o mesmo exercício.
+    const nome = ler('exercicio', linha).valor ?? treino.exercicios.at(-1)?.nome;
     const textoSerie = ler('serie', linha).valor;
-    if (!nome && !textoSerie) continue;
+    if (!ler('exercicio', linha).valor && !textoSerie) continue;
     if (!nome) { avisar(onde, 'Série sem nome de exercício.'); continue; }
 
     if (simplificar(nome) !== nomeAnterior) {
@@ -135,17 +148,20 @@ function lerTreino(folha, cabecalho, ordem, plano, avisar) {
       treino.exercicios.push({ nome: String(nome), ...sugerirAjustes(nome), series: [] });
     }
     const exercicio = treino.exercicios.at(-1);
-    const tipo = lerTipo(textoSerie);
-    if (!tipo) avisar(onde, `Tipo de série "${textoSerie ?? ''}" desconhecido. Tratei como série normal.`);
+    const { quantidade = 1, ...tipo } = lerTipo(textoSerie) ?? {};
+    if (!tipo.tipo) avisar(onde, `Tipo de série "${textoSerie ?? ''}" desconhecido. Tratei como série normal.`);
     const serie = {
       tipo: 'normal', drop: false, ...tipo, ...lerFaixa(ler('reps', linha).valor, onde, avisar),
       ...lerCargaAntiga(ler('carga antiga', linha).valor, onde, avisar),
       comoFazer: ler('como fazer', linha).valor,
     };
-    // Identifica a série no histórico mesmo se o treino for editado depois.
-    serie.chave = `${serie.tipo}:${exercicio.series.filter((s) => s.tipo === serie.tipo).length + 1}`;
     if (!serie.cargaAntiga && !serie.pesoCorporal) serie.cargaAntiga = recalcular(serie, exercicio.series, plano.config);
-    exercicio.series.push(serie);
+    // "3 séries" em uma linha viram três séries iguais.
+    for (let i = 0; i < quantidade; i++) {
+      // Identifica a série no histórico mesmo se o treino for editado depois.
+      const chave = `${serie.tipo}:${exercicio.series.filter((s) => s.tipo === serie.tipo).length + 1}`;
+      exercicio.series.push({ ...serie, chave });
+    }
 
     for (const semana of ['semana 1', 'semana 2']) {
       const { valor, formula } = ler(semana, linha);
@@ -153,7 +169,8 @@ function lerTreino(folha, cabecalho, ordem, plano, avisar) {
     }
     for (const { dia, kg, reps } of colunasDeData) {
       const registro = lerRegistro(folha.celula(kg, linha).valor, reps && folha.celula(reps, linha).valor, serie, `${onde}, ${dia.slice(8)}/${dia.slice(5, 7)}`, avisar);
-      if (registro) treino.registros.push({ dia, exercicio: treino.exercicios.length - 1, serie: exercicio.series.length - 1, ...registro });
+      if (registro && quantidade > 1) avisar(onde, 'Para trazer treinos já feitos, use uma linha por série.');
+      else if (registro) treino.registros.push({ dia, exercicio: treino.exercicios.length - 1, serie: exercicio.series.length - 1, ...registro });
     }
   }
   return treino;
@@ -164,6 +181,9 @@ function lerTipo(texto) {
   if (/^top ?-?set/.test(t)) return { tipo: 'top' };
   if (/^back ?-?off/.test(t)) return { tipo: 'backoff' };
   if (/^rest ?-?pause/.test(t)) return { tipo: 'restpause' };
+  if (/^(serie com )?drop(-?set)?$/.test(t)) return { tipo: 'normal', drop: true };
+  const varias = t.match(/^(\d{1,2}) ?(?:series?|x)$/);
+  if (varias && +varias[1] >= 1 && +varias[1] <= 20) return { tipo: 'normal', quantidade: +varias[1] };
   if (/^(serie )?\d+( ?\+ ?drop(-?set)?)?$/.test(t)) return { tipo: 'normal', drop: t.includes('drop') };
   return null;
 }
@@ -172,6 +192,11 @@ function lerFaixa(valor, onde, avisar) {
   const t = simplificar(valor);
   const faixa = t.match(/^(\d+)\s*(?:-|–|a)\s*(\d+)$/);
   if (faixa && +faixa[1] <= +faixa[2]) return { repsMin: +faixa[1], repsMax: +faixa[2] };
+  // O Excel troca "8-12" por 8 de dezembro, que é guardado como um número grande.
+  if (typeof valor === 'number' && valor > 1000) {
+    avisar(onde, 'As reps viraram uma data. Escreva “8 a 12” em vez de “8-12”. Deixei sem faixa.');
+    return { repsMin: null, repsMax: null };
+  }
   if (/^[1-9]\d*$/.test(t)) return { repsMin: +t, repsMax: +t };
   if (t !== 'falha') avisar(onde, `Faixa de reps "${valor ?? ''}" não entendida. Deixei sem faixa.`);
   return { repsMin: null, repsMax: null };

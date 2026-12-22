@@ -341,6 +341,31 @@ test('montar à mão, do zero até treinar', async () => {
   await a.fim();
 });
 
+test('outra pessoa baixa o modelo, sem internet, e treina com o que preencheu', async () => {
+  const a = await abrir({ serviceWorkers: 'allow' });
+  const p = await a.novaPagina();
+  await p.evaluate(() => navigator.serviceWorker.ready);
+  await p.reload();
+  await p.waitForFunction(() => navigator.serviceWorker.controller);
+  await a.c.setOffline(true);
+  await p.evaluate(() => { navigator.canShare = undefined; });
+  const [d] = await Promise.all([p.waitForEvent('download'), p.tap('[data-acao=modelo]')]);
+  assert.equal(d.suggestedFilename(), 'modelo-treino.xlsx');
+  const modelo = await readFile(await d.path());
+  assert.ok(modelo.equals(await readFile(new URL('../modelo/modelo-treino.xlsx', import.meta.url))));
+
+  await importar(p, fileURLToPath(new URL('modelo-preenchido.xlsx', import.meta.url)));
+  await p.waitForSelector('.gigante');
+  assert.equal(await texto(p, '.gigante'), 'A Peito');
+  assert.doesNotMatch(await texto(p, '.inicio'), /leve/);
+  await tocar(p, 'comecar');
+  assert.deepEqual(await valores(p), ['60', '6'], 'começa na carga normal, sem semanas leves');
+  await tocar(p, 'feita');
+  await tocar(p, 'proxima');
+  assert.deepEqual(await valores(p), ['47,5', '10']);
+  await a.fim();
+});
+
 test('mudar a meta vale só da semana seguinte', async () => {
   const a = await abrir();
   const p = await a.novaPagina();

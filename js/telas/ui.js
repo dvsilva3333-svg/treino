@@ -117,3 +117,17 @@ export function escolherArquivo(aceita) {
     c.click();
   });
 }
+
+// No iPhone abre o menu de compartilhar (Salvar em Arquivos, WhatsApp...).
+export async function entregar(nome, conteudo, tipo) {
+  const arquivo = new File([conteudo], nome, { type: tipo });
+  if (navigator.canShare?.({ files: [arquivo] })) {
+    try { await navigator.share({ files: [arquivo] }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(arquivo);
+  a.download = nome;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return true;
+}

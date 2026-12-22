@@ -7,7 +7,7 @@ import { escreverDia } from '../datas.js';
 import { formatarNumero, lerNumero } from '../numeros.js';
 import { camposDoExercicio, lerCamposDoExercicio } from './exercicio.js';
 import { desenhar, ir } from './navegacao.js';
-import { abrirFolha, avisar, campo, cor, escolherArquivo, html, icone, kg, perguntar, plural } from './ui.js';
+import { abrirFolha, avisar, campo, cor, entregar, escolherArquivo, html, icone, kg, perguntar, plural } from './ui.js';
 
 let leitura = null;
 
@@ -25,6 +25,12 @@ export async function escolherPlanilha() {
   }
 }
 
+export async function baixarModelo() {
+  const resposta = await fetch('modelo/modelo-treino.xlsx');
+  if (!resposta.ok) return avisar('Não consegui abrir o modelo. Tente de novo.');
+  await entregar('modelo-treino.xlsx', await resposta.blob(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+
 const base = (e) => e.series.find((s) => !s.pesoCorporal && s.tipo !== 'backoff');
 
 export const importar = {
@@ -33,7 +39,7 @@ export const importar = {
     const series = treinos.reduce((n, t) => n + t.exercicios.reduce((m, e) => m + e.series.length, 0), 0);
     const registros = treinos.reduce((n, t) => n + t.registros.length, 0);
     return html`<div class="topo"><button class="ic" data-ir="inicio" aria-label="Cancelar">${icone('fechar')}</button><span>Conferir planilha</span><i class="ic"></i></div>
-      <div class="meio"><div class="trio"><div><b>${treinos.length}</b>${treinos.length === 1 ? 'treino' : 'treinos'}</div><div><b>${series}</b>${series === 1 ? 'série' : 'séries'}</div><div><b>${datas.length}</b>${datas.length === 1 ? 'data' : 'datas'}</div></div>
+      <div class="meio"><div class="trio"><div><b>${treinos.length}</b>${treinos.length === 1 ? 'treino' : 'treinos'}</div><div><b>${series}</b>${series === 1 ? 'série' : 'séries'}</div>${datas.length > 0 && html`<div><b>${datas.length}</b>${datas.length === 1 ? 'data' : 'datas'}</div>`}</div>
       ${registros > 0 && html`<p>${plural(registros, 'série já feita também será trazida', 'séries já feitas também serão trazidas')}.</p>`}
       ${avisos.length > 0 && html`<div class="caixa"><h3>${plural(avisos.length, 'ponto para conferir', 'pontos para conferir')}</h3><ul style="margin-top:6px">${avisos.map((a) => html`<li><b>${a.onde}</b><br>${a.texto}</li>`)}</ul></div>`}
       ${treinos.map((t, i) => html`<div class="${cor(t.letra)}"><h2 class="titulo" style="margin-top:14px">${t.nome}</h2><div class="lista" style="margin-top:4px">${t.exercicios.map((e, j) => {

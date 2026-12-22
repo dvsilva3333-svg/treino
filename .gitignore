@@ -2,3 +2,5 @@ node_modules/
 # Planilhas pessoais nunca vão para o repositório público.
 *.xlsx
 !testes/planilha-ficticia.xlsx
+!modelo/modelo-treino.xlsx
+!testes/modelo-preenchido.xlsx

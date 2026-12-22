@@ -7,6 +7,7 @@ App de musculação para usar no iPhone, no meio do treino. Funciona sem interne
 - `js/dados/`: banco no aparelho
 - `js/telas/`: telas
 - `sw.js`: funcionamento sem internet. Antes de publicar uma mudança, rode `node ferramentas/preparar.mjs`
+- `modelo/`: planilha para outras pessoas preencherem, criada por `python3 ferramentas/criar_modelo.py`
 - `testes/`: rode com `npm test` (precisa de Node 22 e Playwright)
 
 Planilhas pessoais não entram neste repositório. Os testes usam uma fictícia; para conferir a sua: `PLANILHA=/caminho/arquivo.xlsx npm test`.

@@ -129,6 +129,35 @@ test('treino que saiu da planilha é arquivado, não apagado', async () => {
   assert.deepEqual(depois.treinos.map((t) => t.arquivado), [false, false, true]);
 });
 
+test('modelo em branco não cria treinos; o exemplo dele é válido', async () => {
+  const abas = await lerXlsx(await readFile(new URL('../modelo/modelo-treino.xlsx', import.meta.url)));
+  const branco = interpretarPlanilha(abas);
+  assert.deepEqual([branco.treinos, branco.avisos.map((a) => a.texto)], [[], ['Nenhum treino encontrado.']]);
+  // A mesma aba de exemplo, com nome de treino.
+  abas.find((a) => a.nome === 'Exemplo').nome = 'Treino B';
+  const r = interpretarPlanilha(abas.filter((a) => a.nome !== 'Treino B' || a.celulas.size > 5));
+  assert.deepEqual(r.avisos, []);
+  assert.deepEqual(r.config.readaptacao, []);
+  assert.equal(r.treinos[0].letra, 'B');
+  const [supino, ombro, , triceps, prancha] = r.treinos[0].exercicios;
+  assert.deepEqual(supino.series.map((s) => [s.chave, s.repsMin, s.repsMax, s.cargaAntiga]), [['top:1', 6, 8, 60], ['backoff:1', 10, 12, 48]]);
+  assert.deepEqual(ombro.series.map((s) => [s.chave, s.cargaAntiga]), [['normal:1', 14], ['normal:2', 14], ['normal:3', 14]]);
+  assert.deepEqual(triceps.series.map((s) => [s.chave, s.drop]), [['normal:1', false], ['normal:2', false], ['normal:3', true]]);
+  assert.deepEqual(prancha.series.map((s) => [s.pesoCorporal, s.repsMin]), Array(3).fill([true, null]));
+});
+test('semanas leves: só com "Sim"', () => {
+  const com = (v) => interpretarPlanilha([aba('Plano', ['Semanas leves no começo', v], ['Carga na semana 1', 0.6], ['Carga na semana 2', '80%'], ['Back-off (do top set)', 0.8]), aba('A', CAB, ['Remada', '3x', '10', null])]);
+  assert.deepEqual(com('Sim').config.readaptacao.map((s) => s.percentual), [0.6, 0.8]);
+  for (const v of ['Não', 'nao', null]) assert.deepEqual(com(v).config.readaptacao, []);
+  assert.deepEqual(com('Sim').avisos, []);
+});
+test('avisa quando o Excel troca as reps por uma data', () => {
+  const r = interpretarPlanilha([aba('A', CAB, ['Remada', '3 séries', 46364, null], [null, 'Top set', '6-8', null])]);
+  assert.match(r.avisos.map((a) => a.texto).join(), /viraram uma data/);
+  assert.equal(r.treinos[0].exercicios.length, 1);
+  assert.deepEqual(r.treinos[0].exercicios[0].series.map((s) => s.repsMin), [null, null, null, 6]);
+});
+
 // A planilha pessoal fica fora do repositório: PLANILHA=/caminho/arquivo.xlsx npm test
 test('planilha real', { skip: !process.env.PLANILHA }, async () => {
   const r = await ler(process.env.PLANILHA);

@@ -1,7 +1,7 @@
 // Montar à mão: treinos, exercícios e séries. Cada mudança é salva na hora, e o
 // histórico não muda, porque cada treino feito guarda a própria cópia.
 import * as L from '../dados/loja.js';
-import { simplificar, sugerirAjustes } from '../dados/importador.js';
+import { letraDoNome, simplificar, sugerirAjustes } from '../dados/importador.js';
 import { lerNumero, formatarNumero } from '../numeros.js';
 import { CONFIG_PADRAO } from '../regras/programa.js';
 import { numerarSeries } from '../regras/sessao.js';
@@ -49,7 +49,7 @@ async function programa() {
 }
 function letraLivre(nome) {
   const usadas = L.treinosDoPrograma().map((t) => t.letra);
-  const doNome = nome.match(/^([A-Z])(?:\s|$)/)?.[1];
+  const doNome = letraDoNome(nome);
   return doNome ?? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find((l) => !usadas.includes(l)) ?? 'Z';
 }
 
@@ -116,7 +116,7 @@ export const editarTreino = {
     abrir: ({ id }) => ir('editarExercicio', { id: p.id, i: Number(id) }),
     renomear() {
       const t = treinoAberto();
-      pedirNome({ titulo: 'Nome do treino', valor: t.nome }, (nome) => { salvarTreino({ ...t, nome, letra: nome.match(/^([A-Z])(?:\s|$)/)?.[1] ?? t.letra }); });
+      pedirNome({ titulo: 'Nome do treino', valor: t.nome }, (nome) => { salvarTreino({ ...t, nome, letra: letraDoNome(nome) ?? t.letra }); });
     },
     novo: () => pedirNome({ titulo: 'Novo exercício', sim: 'Adicionar', sugestoes: L.exercicios().map((e) => e.nome) }, async (nome) => {
       const t = treinoAberto();

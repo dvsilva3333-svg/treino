@@ -3,9 +3,9 @@ import { criarBackup, criarCsv, lerBackup } from '../dados/backup.js';
 import { diaEmSaoPaulo, escreverDia, segundaDaSemana, somarDias } from '../datas.js';
 import { metaDaSemana, mudarMeta } from '../regras/progresso.js';
 import { opcoesDeTempo } from './exercicio.js';
-import { escolherPlanilha } from './importar.js';
+import { baixarModelo, escolherPlanilha } from './importar.js';
 import { desenhar, ir } from './navegacao.js';
-import { abrirFolha, avisar, escolherArquivo, html, icone, linha, perguntar, plural, tempo } from './ui.js';
+import { abrirFolha, avisar, entregar, escolherArquivo, html, icone, linha, perguntar, plural, tempo } from './ui.js';
 
 const metas = () => L.ajuste('metas', []);
 
@@ -22,6 +22,7 @@ export const ajustes = {
         <label class="linha">${icone('som')}<span><b>Som no modo silencioso</b><small>Pode pausar a sua música</small></span><input type="checkbox" role="switch" name="som" ${L.ajuste('somNoSilencioso', false) ? html`checked` : ''}></label></div>
       <div class="lista">${linha({ ic: 'halter', titulo: 'Meus treinos', acao: 'treinos' })}
         ${linha({ ic: 'importar', titulo: 'Importar planilha', acao: 'importar' })}
+        ${linha({ ic: 'tabela', titulo: 'Modelo de planilha', detalhe: 'Para preencher ou mandar a alguém', acao: 'modelo' })}
         ${L.programaAtivo()?.regras?.length > 0 && linha({ ic: 'livro', titulo: 'Regras do programa', acao: 'regras' })}</div>
       <div class="lista">${linha({ ic: 'exportar', titulo: 'Fazer backup', acao: 'backup', detalhe: backup && `Último em ${escreverDia(backup, { day: 'numeric', month: 'long' }).toLowerCase()}` })}
         ${linha({ ic: 'restaurar', titulo: 'Restaurar backup', acao: 'restaurar' })}
@@ -57,6 +58,7 @@ export const ajustes = {
     },
     treinos: () => ir('treinos'),
     importar: () => escolherPlanilha(),
+    modelo: () => baixarModelo(),
     regras: () => ir('regras'),
     async backup() {
       const dia = diaEmSaoPaulo();
@@ -89,20 +91,6 @@ export const ajustes = {
     },
   },
 };
-
-// No iPhone abre o menu de compartilhar (Salvar em Arquivos, WhatsApp...).
-async function entregar(nome, texto, tipo) {
-  const arquivo = new File([texto], nome, { type: tipo });
-  if (navigator.canShare?.({ files: [arquivo] })) {
-    try { await navigator.share({ files: [arquivo] }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
-  }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(arquivo);
-  a.download = nome;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  return true;
-}
 
 export const regras = {
   desenhar: () => html`<div class="topo"><button class="ic" data-ir="ajustes" aria-label="Voltar">${icone('voltar')}</button><span>Regras do programa</span><i class="ic"></i></div>
