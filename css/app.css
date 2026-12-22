@@ -149,3 +149,5 @@ input[role=switch]:checked{background:light-dark(#157f45,#1f9a56)}input[role=swi
 }
 @media(max-width:374px){.num{grid-template-columns:64px 1fr 64px}.num input[data-n="3"]{font-size:80px}.num input[data-n="4"]{font-size:66px}.num input[data-n="5"]{font-size:52px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop{animation:none!important;transition:none!important}}
+/* No número, a linha de cima escurece no lugar da moldura, que cobriria a unidade. */
+.num input:focus{outline:none}.num:focus-within{box-shadow:inset 0 3px var(--tinta)}.num:has(button:focus){box-shadow:none}

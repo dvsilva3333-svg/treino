@@ -1,5 +1,5 @@
 // Parte gerada por ferramentas/preparar.mjs. Não edite à mão.
-const VERSAO = 'c53b355d2603';
+const VERSAO = 'a92b95870aaa';
 const ARQUIVOS = [
   "config.js",
   "css/app.css",
