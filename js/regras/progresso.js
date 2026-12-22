@@ -23,8 +23,9 @@ export function mudarMeta(metas, meta, hoje, jaTreinou) {
 }
 
 export function calcularProgresso({ sessoes, registrosDe, metas = [], hoje }) {
-  const feitas = ordenarSessoes(sessoes).filter((s) => contaComoFeito(s, registrosDe(s.id).length));
-  const recordes = acharRecordes(feitas, registrosDe);
+  const todas = ordenarSessoes(sessoes);
+  const feitas = todas.filter((s) => contaComoFeito(s, registrosDe(s.id).length));
+  const recordes = acharRecordes(todas, registrosDe);
   const xpPorSessao = new Map();
   const diasPorSemana = new Map();
   let xp = 0;
