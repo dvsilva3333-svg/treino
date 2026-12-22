@@ -8,4 +8,4 @@ App de musculação para usar no iPhone, no meio do treino. Funciona sem interne
 - `js/telas/`: telas
 - `testes/`: rode com `npm test` (precisa de Node 22 e Playwright)
 
-Planilhas pessoais não entram neste repositório.
+Planilhas pessoais não entram neste repositório. Os testes usam uma fictícia; para conferir a sua: `PLANILHA=/caminho/arquivo.xlsx npm test`.

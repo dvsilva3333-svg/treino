@@ -62,3 +62,18 @@ test('migração para uma versão nova mantém os dados', async () => {
   });
   assert.deepEqual(r, { versao: 2, novo: true, valor: 5 });
 });
+
+test('importa e reimporta no navegador sem mexer no histórico', async () => {
+  const p = await novaPagina();
+  const r = await p.evaluate(async () => {
+    const [b, x, i, m] = await Promise.all(['banco', 'xlsx', 'importador', 'importacao'].map((n) => import(`/js/dados/${n}.js`)));
+    const banco = await b.abrirBanco('t4');
+    const ler = async () => i.interpretarPlanilha(await x.lerXlsx(await (await fetch('/testes/planilha-ficticia.xlsx')).arrayBuffer()));
+    const historico = async () => JSON.stringify([await b.listar(banco, 'sessoes'), await b.listar(banco, 'registros')]);
+    await m.importar(banco, await ler(), 'novo');
+    const antes = await historico();
+    await m.importar(banco, await ler(), 'atualizar');
+    return { igual: antes === await historico(), registros: (await b.listar(banco, 'registros')).length, treinos: (await b.listar(banco, 'treinos')).length };
+  });
+  assert.deepEqual(r, { igual: true, registros: 7, treinos: 3 });
+});

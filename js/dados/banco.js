@@ -86,6 +86,13 @@ export const listarPor = (banco, nome, indice, valor) =>
 export const salvar = (banco, nome, item) => gravar(banco, [nome], (t) => t.put(item));
 export const excluir = (banco, nome, id) => gravar(banco, [nome], (t) => t.delete(id));
 
+// { tabela: [itens] }, tudo ou nada.
+export const gravarJunto = (banco, porTabela) => {
+  const nomes = Object.keys(porTabela);
+  return gravar(banco, nomes, (...tabelas) =>
+    tabelas.forEach((t, i) => porTabela[nomes[i]].forEach((item) => t.put(item))));
+};
+
 // "Série feita": a série e a posição do treino vão juntas. Se o app fechar logo
 // depois, ele reabre exatamente na série seguinte.
 export const salvarSerie = (banco, sessao, registro) =>

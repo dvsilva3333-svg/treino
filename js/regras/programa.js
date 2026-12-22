@@ -22,8 +22,7 @@ export function faseDeReadaptacao(semana, config) {
 
 // O próximo do rodízio é o que vem depois do último treino feito.
 export function proximoTreino(treinos, ultimoTreinoId) {
-  if (!treinos.length) return null;
-  const ordenados = [...treinos].sort((a, b) => a.ordem - b.ordem);
+  const ordenados = treinos.filter((t) => !t.arquivado).sort((a, b) => a.ordem - b.ordem);
   const i = ordenados.findIndex((t) => t.id === ultimoTreinoId);
-  return ordenados[(i + 1) % ordenados.length];
+  return ordenados[(i + 1) % ordenados.length] ?? null;
 }
